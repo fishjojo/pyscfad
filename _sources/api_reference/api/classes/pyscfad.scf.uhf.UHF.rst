@@ -53,6 +53,11 @@ pyscfad.scf.uhf.UHF
          
          
          
+         
+         
+         
+         
+         
            ~UHF.eig
          
          
@@ -69,6 +74,7 @@ pyscfad.scf.uhf.UHF
            ~UHF.get_fock
          
          
+         
            ~UHF.get_grad
          
          
@@ -82,6 +88,7 @@ pyscfad.scf.uhf.UHF
          
          
            ~UHF.get_veff
+         
          
          
          
@@ -117,7 +124,10 @@ pyscfad.scf.uhf.UHF
          
          
          
+         
+         
            ~UHF.spin_square
+         
          
          
          

@@ -69,7 +69,17 @@ pyscfad.ml.scf.hf\_pad.SCF
          
          
          
+         
+         
+         
+         
+         
+         
+         
+         
            ~SCF.mo_mask
+         
+         
          
          
          

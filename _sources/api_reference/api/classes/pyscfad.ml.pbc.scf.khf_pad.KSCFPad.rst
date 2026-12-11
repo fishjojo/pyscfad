@@ -70,7 +70,17 @@ pyscfad.ml.pbc.scf.khf\_pad.KSCFPad
          
          
          
+         
+         
+         
+         
+         
+         
+         
+         
            ~KSCFPad.mo_mask
+         
+         
          
          
          

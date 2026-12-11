@@ -30,7 +30,11 @@ pyscfad.scf.hf.SCF
          
          
          
+         
+         
+         
            ~SCF.check_sanity
+         
          
          
          
@@ -39,6 +43,7 @@ pyscfad.scf.hf.SCF
          
          
            ~SCF.dip_moment
+         
          
          
          
@@ -69,6 +74,7 @@ pyscfad.scf.hf.SCF
          
          
          
+         
            ~SCF.get_hcore
          
          
@@ -85,6 +91,7 @@ pyscfad.scf.hf.SCF
          
          
            ~SCF.get_veff
+         
          
          
          
@@ -116,6 +123,7 @@ pyscfad.scf.hf.SCF
          
          
          
+         
            ~SCF.scf
          
          
@@ -126,7 +134,9 @@ pyscfad.scf.hf.SCF
          
          
          
+         
            ~SCF.to_pyscf
+         
          
          
          

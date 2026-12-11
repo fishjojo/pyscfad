@@ -49,6 +49,12 @@ pyscfad.xtb.kxtb.GFN1KXTB
          
          
          
+         
+         
+         
+         
+         
+         
            ~GFN1KXTB.get_hcore
          
          
@@ -64,6 +70,10 @@ pyscfad.xtb.kxtb.GFN1KXTB
          
          
            ~GFN1KXTB.get_veff
+         
+         
+         
+         
          
          
          

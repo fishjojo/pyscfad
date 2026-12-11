@@ -56,6 +56,12 @@ pyscfad.xtb.kxtb.KXTB
          
          
          
+         
+         
+         
+         
+         
+         
            ~KXTB.get_ovlp
          
          
@@ -95,7 +101,11 @@ pyscfad.xtb.kxtb.KXTB
          
          
          
+         
+         
            ~KXTB.shell_charges
+         
+         
          
          
          

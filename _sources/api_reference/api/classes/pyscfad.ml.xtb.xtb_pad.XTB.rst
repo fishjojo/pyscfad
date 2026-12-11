@@ -34,7 +34,17 @@ pyscfad.ml.xtb.xtb\_pad.XTB
          
          
          
+         
+         
+         
+         
            ~XTB.dip_moment
+         
+         
+         
+         
+         
+         
          
          
          

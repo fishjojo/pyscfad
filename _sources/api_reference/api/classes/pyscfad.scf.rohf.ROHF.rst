@@ -46,6 +46,14 @@ pyscfad.scf.rohf.ROHF
          
          
          
+         
+         
+         
+         
+         
+         
+         
+         
            ~ROHF.dump_chk
          
          
@@ -65,6 +73,7 @@ pyscfad.scf.rohf.ROHF
          
          
            ~ROHF.get_fock
+         
          
          
            ~ROHF.get_grad
@@ -92,7 +101,11 @@ pyscfad.scf.rohf.ROHF
          
          
          
+         
            ~ROHF.make_rdm1
+         
+         
+         
          
          
          

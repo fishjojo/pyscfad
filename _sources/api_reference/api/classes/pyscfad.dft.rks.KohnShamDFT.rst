@@ -24,6 +24,7 @@ pyscfad.dft.rks.KohnShamDFT
          
          
          
+         
            ~KohnShamDFT.do_nlc
          
          
@@ -32,6 +33,7 @@ pyscfad.dft.rks.KohnShamDFT
          
          
            ~KohnShamDFT.reset
+         
          
          
          

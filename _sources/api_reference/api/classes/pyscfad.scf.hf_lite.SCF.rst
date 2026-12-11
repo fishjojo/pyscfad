@@ -28,6 +28,8 @@ pyscfad.scf.hf\_lite.SCF
          
          
          
+         
+         
            ~SCF.build
          
          
@@ -36,7 +38,10 @@ pyscfad.scf.hf\_lite.SCF
          
          
          
+         
+         
            ~SCF.dip_moment
+         
          
          
          
@@ -59,6 +64,7 @@ pyscfad.scf.hf\_lite.SCF
          
          
            ~SCF.get_fock
+         
          
          
            ~SCF.get_grad
@@ -96,10 +102,12 @@ pyscfad.scf.hf\_lite.SCF
          
          
          
+         
            ~SCF.kernel
          
          
            ~SCF.make_rdm1
+         
          
          
          
@@ -120,6 +128,8 @@ pyscfad.scf.hf\_lite.SCF
          
          
            ~SCF.scf
+         
+         
          
          
          

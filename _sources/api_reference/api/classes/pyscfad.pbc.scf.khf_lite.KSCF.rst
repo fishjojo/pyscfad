@@ -40,6 +40,11 @@ pyscfad.pbc.scf.khf\_lite.KSCF
          
          
          
+         
+         
+         
+         
+         
            ~KSCF.energy_elec
          
          
@@ -48,6 +53,7 @@ pyscfad.pbc.scf.khf\_lite.KSCF
          
          
            ~KSCF.get_bands
+         
          
          
          
@@ -78,7 +84,11 @@ pyscfad.pbc.scf.khf\_lite.KSCF
          
          
          
+         
            ~KSCF.make_rdm1
+         
+         
+         
          
          
          

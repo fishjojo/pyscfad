@@ -28,7 +28,11 @@ pyscfad.xtb.xtb.XTB
          
          
          
+         
+         
            ~XTB.build
+         
+         
          
          
          
@@ -45,7 +49,9 @@ pyscfad.xtb.xtb.XTB
          
          
          
+         
            ~XTB.energy_nuc
+         
          
          
          
@@ -98,12 +104,16 @@ pyscfad.xtb.xtb.XTB
          
          
          
+         
+         
            ~XTB.scf
          
          
          
          
            ~XTB.shell_charges
+         
+         
          
          
          

@@ -48,6 +48,12 @@ pyscfad.xtb.xtb.GFN1XTB
          
          
          
+         
+         
+         
+         
+         
+         
            ~GFN1XTB.get_hcore
          
          
@@ -62,6 +68,10 @@ pyscfad.xtb.xtb.GFN1XTB
          
          
            ~GFN1XTB.get_veff
+         
+         
+         
+         
          
          
          

@@ -34,7 +34,13 @@ pyscfad.scf.ghf.GHF
          
          
          
+         
+         
+         
+         
            ~GHF.dip_moment
+         
+         
          
          
          
@@ -69,6 +75,7 @@ pyscfad.scf.ghf.GHF
          
          
            ~GHF.get_veff
+         
          
          
          
@@ -111,7 +118,10 @@ pyscfad.scf.ghf.GHF
          
          
          
+         
+         
            ~GHF.spin_square
+         
          
          
          

@@ -36,6 +36,11 @@ pyscfad.pbc.scf.khf.KSCF
          
          
          
+         
+         
+         
+         
+         
            ~KSCF.dump_chk
          
          
@@ -58,6 +63,7 @@ pyscfad.pbc.scf.khf.KSCF
          
          
            ~KSCF.get_fock
+         
          
          
            ~KSCF.get_grad
@@ -98,7 +104,11 @@ pyscfad.pbc.scf.khf.KSCF
          
          
          
+         
            ~KSCF.make_rdm1
+         
+         
+         
          
          
          
