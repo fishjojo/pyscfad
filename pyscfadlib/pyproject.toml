@@ -52,6 +52,10 @@ cmake.source-dir = "pyscfadlib"
 build-verbosity = 1
 
 test-requires = ["pytest", "pyscf", "jax>=0.10.1,<0.13"]
+# Take pyscf only as a wheel, so pip falls back to the newest pyscf that has
+# one instead of building the sdist: pyscf 2.15.1 has no macOS arm64 wheel,
+# and its sdist does not build (it omits pyscf/lib/libxcfun.patch).
+test-environment = { PIP_ONLY_BINARY = "pyscf" }
 test-command = "pytest --import-mode=append --ignore={package}/test/test_vjp_omp.py {package}/test"
 
 container-engine = "docker"
