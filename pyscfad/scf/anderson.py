@@ -55,12 +55,16 @@ def minimize_residual(
 ) -> Array:
     m = res_gram.shape[0]
     dtype = res_gram.dtype
-    res_gram = res_gram + ridge * np.eye(m, dtype=dtype) # avoid divergence
-    H = np.block([[np.zeros((1, 1), dtype=dtype), np.ones((1, m), dtype=dtype)],
-                  [ np.ones((m, 1), dtype=dtype), res_gram       ]])
-    c = np.zeros((m+1), dtype=dtype).at[0].set(1)
+    # Solve in FP64 at any working precision: near convergence the residuals
+    # are nearly linearly dependent, and in FP32 the bordered system
+    # (cond ~ 1e8) can hit an exact zero pivot, giving inf/nan coefficients.
+    res_gram = res_gram.astype(np.float64)
+    res_gram = res_gram + ridge * np.eye(m, dtype=np.float64) # avoid divergence
+    H = np.block([[np.zeros((1, 1), dtype=np.float64), np.ones((1, m), dtype=np.float64)],
+                  [ np.ones((m, 1), dtype=np.float64), res_gram       ]])
+    c = np.zeros((m+1), dtype=np.float64).at[0].set(1)
     alpha = np.linalg.solve(H, c)
-    return alpha
+    return alpha.astype(dtype)
 
 def anderson_step(
     param_hist: Any,

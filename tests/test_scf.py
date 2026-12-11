@@ -23,6 +23,7 @@ from pyscfad import df, scf
 from pyscfad.df import _df_jk_opt, df_jk
 from pyscfad.gto import MoleLite
 from pyscfad.scf import hf_lite
+from pyscfad.scf.anderson import minimize_residual
 from .util import (
     hf_energy,
     df_hf_energy,
@@ -306,3 +307,44 @@ def test_rhf_lite_sp2_nuc_grad():
     coords_m[1,2] -= disp
     jac0 = (pyscf_rhf(coords_p).make_rdm1() - pyscf_rhf(coords_m).make_rdm1()) / (2*disp)
     assert abs(jac[:,:,1,2] - jac0).max() < 1e-6
+
+@pytest.fixture
+def anderson_gram_fp32():
+    """FP32 Gram matrix of the residual history at the first Anderson
+    extrapolation of the FP32 Si GFN1-KXTB SCF in
+    ``tests/xtb/test_kxtb.py::test_gfn1_kxtb_energy_force_fp32``, as run
+    under JAX 0.12.1. The newest residual (first slot) is ~1e3 times smaller
+    than the oldest one.
+    """
+    return numpy.array([
+        [1.156254e-05, 0.013103988, 0.008799624, 0.0059110136, 0.0039714966, 0.0026687158],
+        [0.013103988, 14.850941, 9.972742, 6.69904, 4.500957, 3.0244963],
+        [0.008799624, 9.972742, 6.696922, 4.4985557, 3.0224943, 2.0310175],
+        [0.0059110136, 6.69904, 4.4985557, 3.0218365, 2.0303144, 1.3643054],
+        [0.0039714966, 4.500957, 3.0224943, 2.0303144, 1.3641305, 0.9166511],
+        [0.0026687158, 3.0244963, 2.0310175, 1.3643054, 0.9166511, 0.61595917],
+    ], dtype=numpy.float32)
+
+def test_anderson_coefficients_fp32(anderson_gram_fp32):
+    """The Anderson coefficients of an FP32 Gram matrix whose bordered system
+    is too ill-conditioned for an FP32 solve (cond ~ 2e8): FP32 LU hits an
+    exact zero pivot and returns inf/nan, which made the FP32 k-point xTB SCF
+    end in nan. They must be finite, in the working precision, and match an
+    FP64 solve.
+    """
+    gram = anderson_gram_fp32
+    ridge = 1e-6
+    alpha = minimize_residual(gram, ridge)
+    assert alpha.dtype == numpy.float32
+    alpha = numpy.asarray(alpha)
+    assert numpy.isfinite(alpha).all()
+
+    m = gram.shape[0]
+    h = numpy.zeros((m+1, m+1))
+    h[0,1:] = h[1:,0] = 1
+    h[1:,1:] = gram + ridge * numpy.eye(m)
+    rhs = numpy.zeros(m+1)
+    rhs[0] = 1
+    alpha0 = numpy.linalg.solve(h, rhs)
+    assert abs(alpha - alpha0).max() < 1e-5
+    assert abs(alpha[1:].sum() - 1.) < 1e-6
