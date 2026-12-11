@@ -15,8 +15,8 @@ authors = [
 ]
 
 dependencies = [
-  "jax>=0.9.1,<0.11",
-  "pyscfadlib>=0.3.4",
+  "jax>=0.10.1,<0.13",
+  "pyscfadlib>=0.3.5",
   "pyscf>=2.3",
   "pyscf-properties",
 ]
@@ -33,13 +33,13 @@ classifiers = [
 
 [project.optional-dependencies]
 cuda12 = [
-  "jax[cuda12]>=0.9.1,<0.11",
-  "pyscfad-cuda12-plugin[with_cuda]>=0.3.4",
+  "jax[cuda12]>=0.10.1,<0.13",
+  "pyscfad-cuda12-plugin[with_cuda]>=0.3.5",
 ]
 
 cuda13 = [
-  "jax[cuda13]>=0.9.1,<0.11",
-  "pyscfad-cuda13-plugin[with_cuda]>=0.3.4",
+  "jax[cuda13]>=0.10.1,<0.13",
+  "pyscfad-cuda13-plugin[with_cuda]>=0.3.5",
 ]
 
 [project.urls]

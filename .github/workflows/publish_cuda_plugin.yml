@@ -125,8 +125,10 @@ jobs:
               export CUDAToolkit_ROOT=${CUDA_HOME_DIR}
 
               PYBIN=/opt/python/cp${TAG}-cp${TAG}/bin
+              # Build against the FFI headers of the oldest supported jax
+              # (see build-system.requires in pyscfadlib/pyproject.toml).
               "$PYBIN/pip" install --no-cache-dir --upgrade pip build auditwheel \
-                                   cmake ninja nanobind "jax<0.11" numpy
+                                   cmake ninja nanobind "jax==0.10.1" numpy
               ln -sf "$PYBIN/python3" /usr/local/bin/python3
 
               cd /project/pyscfadlib

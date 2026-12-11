@@ -1,5 +1,19 @@
 # Change log
 
+## pyscfad 0.3.5 (December 10, 2026)
+
+* Changes
+  * Update supported jax version (`>=0.10.1,<0.13`), adding jax 0.11 and 0.12.
+  * Build pyscfadlib and the CUDA plugins against the FFI headers of jax 0.10.1, the oldest supported version, so that the same wheels work with jax 0.10.1 through 0.12.
+  * Support PySCF's SCF initial guesses in `SCFLite` (#172).
+  * Speed up the density-fitted HF, MP2 and CCSD paths with `pyscfad_moleintor_opt` and reduce their memory use, with new pyscfadlib kernels for the DF-MP2 energy and its derivative and for the low-rank exchange cotangent (#178, #179, #180).
+  * Precondition the implicit differentiation of density-fitted HF (#178).
+
+* Bug fixes
+  * Fix NaN in Anderson mixing at FP32 working precision near SCF convergence.
+  * Fix the SP2 SCF gradient dropping the density-matrix response (#174).
+  * Fix periodic GFN1-xTB for supercells: the EHT contribution between an atom and its periodic images, the per-cell target charge of qbroyden, and the Ewald background charge (#173).
+
 ## pyscfad 0.3.4 (September 17, 2026)
 
 * Changes

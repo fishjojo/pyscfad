@@ -142,8 +142,8 @@ pyscfad requires the following dependencies.
 ==========================================================  ==================
 Package                                                     supported versions
 ==========================================================  ==================
-`jax <https://jax.readthedocs.io/en/latest/>`_              >=0.9.1,<0.11
-`pyscfadlib <https://pypi.org/project/pyscfadlib/>`_        >=0.3
+`jax <https://jax.readthedocs.io/en/latest/>`_              >=0.10.1,<0.13
+`pyscfadlib <https://pypi.org/project/pyscfadlib/>`_        >=0.3.5
 `pyscf <https://pyscf.org/>`_                               >=2.3
 `pyscf-properties <https://github.com/pyscf/properties>`_   >=0.1
 ==========================================================  ==================
