@@ -6,4 +6,4 @@ pip install pytest
 pip install pytest-cov
 pip install 'numpy<2.4'
 pip install 'jax<0.11'
-pip install 'pyscf<2.12.0'
+pip install 'pyscf>=2.15.1,<2.16'
