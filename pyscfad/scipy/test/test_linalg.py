@@ -43,7 +43,12 @@ def test_eigh():
     b_p = jnp.array([[1., 0.],[0., 1.+disp]])
     w_p, v_p = eigh(a, b_p)
 
-    g0 = (-v_p - v_m) / 0.001 # -v_p due to specific gauge
+    # eigenvectors are defined up to sign, which LAPACK and cuSOLVER choose
+    # differently; align the displaced ones with those at b before differencing
+    _, v = eigh(a, b)
+    v_p = v_p * jnp.sign(jnp.sum(v_p * v, axis=0))
+    v_m = v_m * jnp.sign(jnp.sum(v_m * v, axis=0))
+    g0 = (v_p - v_m) / (2 * disp)
 
     jac = jax.jacfwd(eigh, argnums=1)(a, b)
     g1 = jac[1][...,1,1]

@@ -49,8 +49,8 @@ On platforms without a prebuilt wheel, `pyscfadlib` can still be compiled from s
 
 
 `pyscfad` depends on
-`jax>=0.9.1,<0.11`,
-`pyscfadlib>=0.3`,
+`jax>=0.10.1,<0.13`,
+`pyscfadlib>=0.3.5`,
 `pyscf>=2.3`, and
 `pyscf-properties`.
 

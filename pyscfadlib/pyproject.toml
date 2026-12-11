@@ -2,7 +2,11 @@
 requires = [
     "scikit-build-core",
     "nanobind",
-    "jax<0.11",
+    # Build against the FFI headers of the oldest supported jax: jaxlib
+    # rejects FFI handlers built against a newer FFI API than its own, but
+    # accepts older ones, so the same wheels serve every supported jax.
+    # jax 0.10 has FFI API 0.3 (jax 0.11: 0.4, jax 0.12: 0.5).
+    "jax==0.10.1",
 ]
 build-backend = "scikit_build_core.build"
 
@@ -27,7 +31,7 @@ classifiers = [
 ]
 dependencies = [
     "nanobind",
-    "jax<0.11",
+    "jax>=0.10.1,<0.13",
     "numpy",
     "packaging",
 ]
@@ -47,7 +51,7 @@ cmake.source-dir = "pyscfadlib"
 [tool.cibuildwheel]
 build-verbosity = 1
 
-test-requires = ["pytest", "pyscf", "jax<0.11"]
+test-requires = ["pytest", "pyscf", "jax>=0.10.1,<0.13"]
 test-command = "pytest --import-mode=append --ignore={package}/test/test_vjp_omp.py {package}/test"
 
 container-engine = "docker"
