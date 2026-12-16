@@ -206,14 +206,40 @@ target_compile_definitions(_cuint PRIVATE
   PYSCFAD_CUINT_MAX_DERIV=${CUINT_MAX_DERIV})
 target_link_libraries(_cuint PRIVATE ${CUINT_LIBRARY} CUDA::cudart)
 
-# A prebuilt local cuint is typically a shared lib; embed its directory in the
-# RPATH so the built/installed _cuint.so finds libcuint.so without LD_LIBRARY_PATH
+# ---------------------------------------------------------------------------
+# Runtime search path for the CUDA libraries
+# ---------------------------------------------------------------------------
+# The wheel is slim: auditwheel excludes libcusolver/libcublas/libcudart/...,
+# which come from the nvidia-* pip packages of the `with_cuda` extra. Point the
+# installed modules at those packages, relative to their own location
+# (site-packages/pyscfad_cudaN_plugin/), so they load without relying on jax
+# having loaded the libraries first. Directories that do not exist are skipped
+# by the loader, which then falls back to LD_LIBRARY_PATH and the system paths.
+# Through CUDA 12 each library has its own package directory; from CUDA 13 on
+# they share nvidia/cu13/lib.
+if(PYSCFAD_CUDA_MAJOR GREATER_EQUAL 13)
+  set(PYSCFAD_NVIDIA_LIB_DIRS "cu${PYSCFAD_CUDA_MAJOR}")
+else()
+  set(PYSCFAD_NVIDIA_LIB_DIRS cusolver cublas cuda_runtime cusparse nvjitlink)
+endif()
+set(PYSCFAD_PLUGIN_RPATH "")
+foreach(dir IN LISTS PYSCFAD_NVIDIA_LIB_DIRS)
+  list(APPEND PYSCFAD_PLUGIN_RPATH "$ORIGIN/../nvidia/${dir}/lib")
+endforeach()
+message(STATUS "Plugin install RPATH: ${PYSCFAD_PLUGIN_RPATH}")
+
+set_target_properties(_solver PROPERTIES INSTALL_RPATH "${PYSCFAD_PLUGIN_RPATH}")
+
+# A prebuilt local cuint is typically a shared lib; also embed its directory so
+# the built/installed _cuint.so finds libcuint.so without LD_LIBRARY_PATH
 # (harmless if the local cuint is static). This absolute path is for local dev
 # builds only and is not portable into a redistributable wheel.
 if(CUINT_ROOT)
   set_target_properties(_cuint PROPERTIES
     BUILD_RPATH "${CUINT_ROOT}/lib"
-    INSTALL_RPATH "${CUINT_ROOT}/lib")
+    INSTALL_RPATH "${PYSCFAD_PLUGIN_RPATH};${CUINT_ROOT}/lib")
+else()
+  set_target_properties(_cuint PROPERTIES INSTALL_RPATH "${PYSCFAD_PLUGIN_RPATH}")
 endif()
 
 install(TARGETS _solver _cuint LIBRARY DESTINATION ${PYSCFAD_PLUGIN_INSTALL_DIR})
