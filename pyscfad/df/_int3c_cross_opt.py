@@ -171,7 +171,7 @@ def _int3c2e_cholesky(mol, auxmol, low, intor, shranges):
     naux = int(ao_loc[nbas+auxmol.nbas]) - nao
     low = numpy.asarray(low, order='F')
 
-    cderi = numpy.empty((naux, nao*(nao+1)//2))
+    cderi = _cotangent_buffer.empty((naux, nao*(nao+1)//2))
     for shls_slice, p0, p1 in _pair_ranges(mol, intor, shranges):
         shls_slice = shls_slice + (nbas, nbas+auxmol.nbas)
         # the integrals of all AO pairs go to cderi directly
@@ -203,7 +203,7 @@ def int3c2e_cholesky_fwd(mol, auxmol, low, intor, shranges):
                                 is_leaf=lambda x: isinstance(x, CustomVJPPrimal))
     cderi = _int3c2e_cholesky(mol, auxmol, low, intor, shranges)
     _cotangent_buffer.register(cderi)
-    return cderi, (mol, auxmol, low, cderi)
+    return cderi, _cotangent_buffer.residuals((mol, auxmol, low, cderi))
 
 def int3c2e_cholesky_bwd(intor, shranges, res, cderi_bar):
     mol, auxmol, low, cderi = res
@@ -222,7 +222,7 @@ def int3c2e_cholesky_bwd(intor, shranges, res, cderi_bar):
     # and low_bar = -tril(low^-T cderi_bar cderi^T)
     low = numpy.asarray(low, order='F')
     _trsm_inplace(low, ints_bar, trans=True)
-    low_bar = -numpy.tril(lib.dot(ints_bar, cderi.T))
+    low_bar = -numpy.tril(lib.dot(ints_bar, numpy.asarray(cderi).T))
     log.timer_debug1('int3c2e_cholesky_bwd triangular solve', *t0)
 
     nbas = mol.nbas

@@ -156,8 +156,10 @@ def _custom_root(solver_fun, optimality_fun, solve,
             return solver_fun(*args, **kwargs)
 
         def solver_fun_fwd(*args):
+            # pylint: disable=import-outside-toplevel
+            from pyscfad.lib import _cotangent_buffer
             res = solver_fun_close_kwargs(*args)
-            return res, (res, args)
+            return res, _cotangent_buffer.residuals((res, args))
 
         def solver_fun_rev(tup, cotangent):
             res, args = tup

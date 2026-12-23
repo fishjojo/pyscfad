@@ -29,12 +29,31 @@ A consumer must only use the buffer for an array that it differentiates
 (perturbed) and whose cotangent goes unchanged to the producer, as in a
 reverse pass through the producer, including the nested VJPs whose
 cotangents are returned to it, e.g., the implicit differentiation of SCF.
+
+The array is identified by the address of its data, so the backward rules must
+get the array itself. But since version 0.12.2, JAX passes them a copy, of type
+``jax.Array``, of every numpy array in the residuals; only a ``jax.Array`` is passed
+as it is. The array is thus allocated by :func:`empty`, in memory that JAX can
+share, and every forward rule that keeps it for the backward pass, including the
+one of implicit differentiation, returns its residuals through :func:`residuals`.
 '''
 
 import weakref
 import numpy
+import jax
+from jax.tree_util import tree_map
+
+# alignment in bytes for which JAX shares the memory of a numpy array on CPU
+_ALIGN = 64
 
 _buffers = {}
+
+def empty(shape):
+    '''``numpy.empty(shape)`` in memory that JAX can share'''
+    size = int(numpy.prod(shape))
+    buf = numpy.empty(size + _ALIGN//8)
+    p0 = -buf.ctypes.data % _ALIGN // 8
+    return buf[p0:p0+size].reshape(shape)
 
 def _owner(x):
     # the array owning the data of x, kept alive by all the views of x
@@ -50,7 +69,12 @@ class _Buffer:
         self.data = None
 
 def _data_ptr(x):
-    return x.__array_interface__['data'][0]
+    if isinstance(x, numpy.ndarray):
+        return x.__array_interface__['data'][0]
+    if (isinstance(x, jax.Array) and not isinstance(x, jax.core.Tracer)
+            and len(x.devices()) == 1):
+        return x.unsafe_buffer_pointer()
+    return None
 
 def register(x):
     '''Register the numpy array ``x`` for the in-place accumulation of
@@ -60,7 +84,7 @@ def register(x):
     weakref.finalize(_owner(x), _buffers.pop, key, None)
 
 def _lookup(x):
-    if not _buffers or not isinstance(x, numpy.ndarray):
+    if not _buffers:
         return None
     buf = _buffers.get(_data_ptr(x))
     if (buf is None or buf.ref() is None
@@ -71,6 +95,26 @@ def _lookup(x):
 def registered(x):
     '''Whether the cotangent of ``x`` is accumulated in a buffer'''
     return _lookup(x) is not None
+
+def residuals(tree):
+    '''``tree`` with every registered numpy array replaced by a ``jax.Array``
+    that shares its memory, for a forward rule to return as its residuals.
+    The backward rule gets the numpy array back, read-only, by ``numpy.asarray``.
+    '''
+    if not _buffers:
+        return tree
+
+    def alias(x):
+        if not isinstance(x, numpy.ndarray) or not registered(x):
+            return x
+        try:
+            cpu = jax.local_devices(backend='cpu')[0]
+        except RuntimeError: # no CPU backend, e.g., JAX_PLATFORMS=cuda
+            return x
+        # NOTE not committed to the CPU, unlike with device_put(x, cpu)
+        with jax.default_device(cpu):
+            return jax.device_put(x, may_alias=True)
+    return tree_map(alias, tree)
 
 def get(x):
     '''The buffer to add the cotangent of ``x`` to, or ``None`` if ``x``

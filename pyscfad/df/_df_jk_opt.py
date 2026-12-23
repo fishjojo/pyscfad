@@ -79,7 +79,7 @@ def get_jk_fwd(dfobj, dm, hermi, with_j, with_k, direct_scf_tol):
                      is_leaf=lambda x: isinstance(x, CustomVJPPrimal))
     dm = dm.value
     vj, vk = get_jk(dfobj, dm, hermi, with_j, with_k, direct_scf_tol)
-    return (vj, vk), (dfobj, dm, perturbed)
+    return (vj, vk), _cotangent_buffer.residuals((dfobj, dm, perturbed))
 
 def get_jk_bwd(hermi, with_j, with_k, direct_scf_tol,
                res, ybar):
