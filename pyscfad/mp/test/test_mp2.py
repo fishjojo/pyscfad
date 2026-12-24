@@ -101,3 +101,35 @@ def test_df_nuc_grad_moleintor_opt(get_mol):
           [0, 0.0088741480,-0.0066168447],
           [0,-0.0088741480,-0.0066168447]])
     assert abs(g-g0).max() < 1e-6
+
+def test_df_saved_vjp_not_copied(monkeypatch):
+    """The backward rule gets the very array saved by the forward rule, and
+    not a copy, which JAX would make in the memory of the GPU if there is one.
+    """
+    dfmp2 = mp.dfmp2
+    contract_d_vjp = dfmp2._contract_d_vjp
+    transpose = dfmp2.pyscf_lib.transpose
+    saved = []
+    reused = []
+    def spy_vjp(*args, **kwargs):
+        out = contract_d_vjp(*args, **kwargs)
+        saved.append(out[2])
+        return out
+    def spy_transpose(a, *args, **kwargs):
+        # the backward rule transposes the saved array
+        reused.extend(numpy.shares_memory(a, x) for x in saved)
+        return transpose(a, *args, **kwargs)
+    monkeypatch.setattr(dfmp2, '_contract_d_vjp', spy_vjp)
+    monkeypatch.setattr(dfmp2.pyscf_lib, 'transpose', spy_transpose)
+
+    nocc, nvir, naux = 2, 3, 4
+    nmo = nocc + nvir
+    cderi = numpy.random.default_rng(1).random((naux, nmo*(nmo+1)//2))
+    mo_coeff = numpy.eye(nmo)
+    mo_energy = numpy.array([-2., -1., 1., 2., 3.])
+    def e_corr(cderi):
+        ed, ex = dfmp2._contract_d_cderi(cderi, mo_coeff, mo_energy, nocc, nvir)
+        return 2*ed + ex
+    jax.grad(e_corr)(cderi)
+    assert len(saved) == 1
+    assert any(reused)

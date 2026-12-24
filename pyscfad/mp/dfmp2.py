@@ -261,9 +261,12 @@ def _contract_d_cderi_fwd(eri, mo_coeff, mo_energy, nocc, nvir, with_t2):
     iaL = _iaL_from_cderi(eri, mo_coeff, nocc, nvir)
     t2 = numpy.empty((nocc,nocc,nvir,nvir)) if with_t2 else None
     if hasattr(libmp_vjp, 'MP2_contract_d_energy_vjp'):
+        iaL_bar = _cotangent_buffer.empty(iaL.shape)
+        iaL_bar[:] = 0.
         ed, ex, iaL_bar, e_bar = _contract_d_vjp(iaL, mo_energy, nocc, nvir,
-                                                 2., 1., with_energy=True, t2=t2)
-        e_corr_vjp = (iaL_bar, e_bar)
+                                                 2., 1., iaL_bar,
+                                                 with_energy=True, t2=t2)
+        e_corr_vjp = (_cotangent_buffer.share(iaL_bar), e_bar)
     else:
         ed, ex = _ed_ex(iaL, mo_energy, nocc, nvir, t2)
         e_corr_vjp = None

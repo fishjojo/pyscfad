@@ -36,6 +36,8 @@ get the array itself. But since version 0.12.2, JAX passes them a copy, of type
 as it is. The array is thus allocated by :func:`empty`, in memory that JAX can
 share, and every forward rule that keeps it for the backward pass, including the
 one of implicit differentiation, returns its residuals through :func:`residuals`.
+Any other large array that a forward rule saves can avoid the copy, which JAX makes
+in the memory of the GPU if there is one, by :func:`empty` and :func:`share`.
 '''
 
 import weakref
@@ -96,24 +98,29 @@ def registered(x):
     '''Whether the cotangent of ``x`` is accumulated in a buffer'''
     return _lookup(x) is not None
 
-def residuals(tree):
-    '''``tree`` with every registered numpy array replaced by a ``jax.Array``
-    that shares its memory, for a forward rule to return as its residuals.
-    The backward rule gets the numpy array back, read-only, by ``numpy.asarray``.
+def share(x):
+    '''A ``jax.Array`` on the CPU that shares the memory of the numpy array ``x``,
+    allocated by :func:`empty`, for a forward rule to return among its residuals.
+    The backward rule gets ``x`` back, read-only, by ``numpy.asarray``.
     '''
+    try:
+        cpu = jax.local_devices(backend='cpu')[0]
+    except RuntimeError: # no CPU backend, e.g., JAX_PLATFORMS=cuda
+        return x
+    # NOTE not committed to the CPU, unlike with device_put(x, cpu)
+    with jax.default_device(cpu):
+        return jax.device_put(x, may_alias=True)
+
+def residuals(tree):
+    '''``tree`` with every registered numpy array replaced by :func:`share` of it,
+    for a forward rule to return as its residuals.'''
     if not _buffers:
         return tree
 
     def alias(x):
-        if not isinstance(x, numpy.ndarray) or not registered(x):
-            return x
-        try:
-            cpu = jax.local_devices(backend='cpu')[0]
-        except RuntimeError: # no CPU backend, e.g., JAX_PLATFORMS=cuda
-            return x
-        # NOTE not committed to the CPU, unlike with device_put(x, cpu)
-        with jax.default_device(cpu):
-            return jax.device_put(x, may_alias=True)
+        if isinstance(x, numpy.ndarray) and registered(x):
+            return share(x)
+        return x
     return tree_map(alias, tree)
 
 def get(x):
