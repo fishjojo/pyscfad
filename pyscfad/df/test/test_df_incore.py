@@ -1,6 +1,10 @@
 import jax
-from pyscfad import gto
+from pyscfad import config_update
+from pyscfad import gto, scf
+from pyscfad import numpy as np
 from pyscfad.df import incore
+from pyscfad.lib import _cotangent_buffer
+from pyscfad.mp import dfmp2
 from pyscf.df.incore import aux_e2
 from pyscf.gto import PTR_EXP, PTR_COEFF
 
@@ -72,3 +76,42 @@ def test_int3c_aux_ctr_coeff():
         auxmol._env[ptr] += .01
         ref = (ints1 - ints2) / 0.02
         assert abs(ref - dat[:,:,:,i]).max() < 1e-12
+
+def test_cotangent_buffer(monkeypatch):
+    """The backward rules recognize the DF tensor among their residuals, so
+    that they accumulate its cotangent in one buffer, instead of each
+    returning an array of its size.
+    """
+    found = []
+    def spy(fn):
+        def wrapped(x):
+            buf = fn(x)
+            found.append((fn.__name__, buf is not None))
+            return buf
+        return wrapped
+    for fn in (_cotangent_buffer.get, _cotangent_buffer.pop):
+        monkeypatch.setattr(_cotangent_buffer, fn.__name__, spy(fn))
+
+    mol = gto.Mole()
+    mol.atom = 'H 0. 0. 0.0; Li 0. 0. 0.8'
+    mol.basis = 'sto3g'
+    mol.verbose = 0
+    mol.build(trace_ctr_coeff=False, trace_exp=False)
+
+    def func(mol):
+        # uses the DF tensor in J/K, also inside the implicit
+        # differentiation of SCF, in MP2, and in ao2mo
+        mf = scf.RHF(mol).density_fit()
+        mf.kernel()
+        mymp = dfmp2.MP2(mf)
+        mymp.kernel(with_t2=False)
+        Lov = mymp.loop_ao2mo(mf.mo_coeff, mymp.nocc)
+        return mymp.e_tot + np.sum(Lov**2)
+
+    with config_update('pyscfad_moleintor_opt', True), \
+         config_update('pyscfad_scf_implicit_diff', True):
+        jax.grad(func)(mol)
+
+    assert [name for name, _ in found].count('pop') == 1
+    assert [name for name, _ in found].count('get') >= 4
+    assert all(ok for _, ok in found)

@@ -261,18 +261,23 @@ def _contract_d_cderi_fwd(eri, mo_coeff, mo_energy, nocc, nvir, with_t2):
     iaL = _iaL_from_cderi(eri, mo_coeff, nocc, nvir)
     t2 = numpy.empty((nocc,nocc,nvir,nvir)) if with_t2 else None
     if hasattr(libmp_vjp, 'MP2_contract_d_energy_vjp'):
+        iaL_bar = _cotangent_buffer.empty(iaL.shape)
+        iaL_bar[:] = 0.
         ed, ex, iaL_bar, e_bar = _contract_d_vjp(iaL, mo_energy, nocc, nvir,
-                                                 2., 1., with_energy=True, t2=t2)
-        e_corr_vjp = (iaL_bar, e_bar)
+                                                 2., 1., iaL_bar,
+                                                 with_energy=True, t2=t2)
+        e_corr_vjp = (_cotangent_buffer.share(iaL_bar), e_bar)
     else:
         ed, ex = _ed_ex(iaL, mo_energy, nocc, nvir, t2)
         e_corr_vjp = None
     out = (ed, ex, t2) if with_t2 else (ed, ex)
-    return out, (eri, mo_coeff, mo_energy, perturbed, e_corr_vjp)
+    return out, _cotangent_buffer.residuals((eri, mo_coeff, mo_energy, perturbed,
+                                             e_corr_vjp))
 
 def _contract_d_cderi_bwd(nocc, nvir, with_t2, res, ybar):
     log = logger.new_logger(verbose=4)
     eri, mo_coeff, mo_energy, perturbed, e_corr_vjp = res
+    mo_energy = numpy.asarray(mo_energy)
     ed_bar, ex_bar = [0. if isinstance(y, SymbolicZero) else float(y)
                       for y in ybar[:2]]
     t2_bar = None
@@ -285,7 +290,7 @@ def _contract_d_cderi_bwd(nocc, nvir, with_t2, res, ybar):
     scale = 1.
     if e_corr_vjp is not None:
         # (ed_bar, ex_bar) = ex_bar * (2, 1) + (ed_bar - 2*ex_bar, 0)
-        iaL_bar, e_bar = e_corr_vjp
+        iaL_bar, e_bar = [numpy.asarray(x) for x in e_corr_vjp]
         scale = ex_bar
         ed_bar, ex_bar = ed_bar - 2 * ex_bar, 0.
         if ed_bar != 0 or t2_bar is not None:
